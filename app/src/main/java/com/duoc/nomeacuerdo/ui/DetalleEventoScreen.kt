@@ -3,17 +3,23 @@ package com.duoc.nomeacuerdo.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -63,6 +69,7 @@ fun DetalleEventoScreen(
     val evento = listaEventos.find { it.titulo == tituloEvento }
     val usuario by authViewModel.usuarioLogueado.collectAsState()
     val participantes by matchViewModel.participantes.collectAsState()
+    val isDark = isSystemInDarkTheme()
 
     var mostrarModal by remember { mutableStateOf(false) }
     var isPressed by remember { mutableStateOf(false) }
@@ -168,54 +175,51 @@ fun DetalleEventoScreen(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                containerColor = if (isDark) {
+                    MaterialTheme.colorScheme.surfaceVariant
+                } else {
+                    colorCategoria.copy(alpha = 0.08f)
+                }
             )
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    text = "Horario:",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = colorCategoria
-                )
-                Text(
-                    text = evento.hora,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Schedule, contentDescription = null, tint = colorCategoria, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(text = "Horario", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colorCategoria)
+                        Text(text = evento.hora, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
 
-                Text(
-                    text = "Dirección:",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = colorCategoria
-                )
-                Text(
-                    text = evento.direccion,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    text = "Descripción:",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = colorCategoria
-                )
-                Text(
-                    text = evento.descripcion,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = colorCategoria, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(text = "Dirección", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colorCategoria)
+                        Text(text = evento.direccion, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon(Icons.Default.Info, contentDescription = null, tint = colorCategoria, modifier = Modifier.size(24.dp).padding(top = 2.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(text = "Descripción", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colorCategoria)
+                        Text(text = evento.descripcion, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Text(
             text = "Participantes (${participantes.size})",
@@ -263,15 +267,13 @@ fun DetalleEventoScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        // 👇 AQUÍ ESTÁ EL TEXTO EN NEGRO 👇
                         Text(
                             text = participante.nombre_completo.split(" ")
                                 .firstOrNull() ?: "User",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.Black
+                            color = if (isDark) Color.White else Color.Black
                         )
-
                     }
                 }
             }
@@ -282,18 +284,34 @@ fun DetalleEventoScreen(
         Button(
             onClick = {
                 val user = usuario
-                if (user != null && !estaCargando) {
-                    estaCargando = true
-                    isPressed = true
-                    matchViewModel.agregarMatch(
-                        tituloEvento,
-                        evento.hora,
-                        evento.direccion,
-                        user.correo
-                    )
-                    NotificacionHelper.mostrarNotificacionMatch(context, tituloEvento)
-                    estaCargando = false
-                    mostrarModal = true
+                if (user != null) {
+                    if (!estaCargando) {
+                        estaCargando = true
+                        isPressed = true
+
+                        // 1. Mostramos el modal de inmediato
+                        mostrarModal = true
+
+                        // 2. Guardamos en la base de datos (en segundo plano)
+                        matchViewModel.agregarMatch(
+                            tituloEvento,
+                            evento.hora,
+                            evento.direccion,
+                            user.correo
+                        )
+
+                        // 3. Intentamos lanzar la notificación protegiéndola con try-catch
+                        try {
+                            NotificacionHelper.mostrarNotificacionMatch(context, tituloEvento)
+                        } catch (e: Exception) {
+                            // Si falla la notificación, no detenemos el flujo
+                        }
+
+                        estaCargando = false
+                    }
+                } else {
+                    // Si el usuario es nulo, avisamos por qué no funciona
+                    Toast.makeText(context, "Error: No has iniciado sesión", Toast.LENGTH_SHORT).show()
                 }
             },
             modifier = Modifier

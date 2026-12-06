@@ -267,12 +267,13 @@ fun DetalleEventoScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
 
+                        // 👇 AQUÍ ESTÁ EL ARREGLO: Usa el color de la categoría en vez de Blanco/Negro
                         Text(
                             text = participante.nombre_completo.split(" ")
                                 .firstOrNull() ?: "User",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isDark) Color.White else Color.Black
+                            color = colorCategoria
                         )
                     }
                 }
@@ -289,10 +290,8 @@ fun DetalleEventoScreen(
                         estaCargando = true
                         isPressed = true
 
-                        // 1. Mostramos el modal de inmediato
                         mostrarModal = true
 
-                        // 2. Guardamos en la base de datos (en segundo plano)
                         matchViewModel.agregarMatch(
                             tituloEvento,
                             evento.hora,
@@ -300,17 +299,13 @@ fun DetalleEventoScreen(
                             user.correo
                         )
 
-                        // 3. Intentamos lanzar la notificación protegiéndola con try-catch
                         try {
                             NotificacionHelper.mostrarNotificacionMatch(context, tituloEvento)
-                        } catch (e: Exception) {
-                            // Si falla la notificación, no detenemos el flujo
-                        }
+                        } catch (e: Exception) {}
 
                         estaCargando = false
                     }
                 } else {
-                    // Si el usuario es nulo, avisamos por qué no funciona
                     Toast.makeText(context, "Error: No has iniciado sesión", Toast.LENGTH_SHORT).show()
                 }
             },

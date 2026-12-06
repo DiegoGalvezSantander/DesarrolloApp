@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -41,8 +42,9 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.tertiary,
                         MaterialTheme.colorScheme.surface
                     )
                 )
@@ -58,7 +60,7 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel) {
         ) {
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface,
+                color = Color.White,
                 shadowElevation = 12.dp,
                 modifier = Modifier.size(120.dp)
             ) {
@@ -75,12 +77,12 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel) {
                 text = "Mygos",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = Color.White
             )
             Text(
                 text = "Conecta en cada evento",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = Color.White.copy(alpha = 0.85f),
                 textAlign = TextAlign.Center
             )
 
@@ -89,7 +91,7 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
@@ -112,7 +114,13 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel) {
                         value = correo,
                         onValueChange = { viewModel.onLoginCorreoChange(it) },
                         label = { Text("Correo") },
-                        leadingIcon = { Icon(Icons.Default.Email, null) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Email,
+                                null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true,
@@ -125,7 +133,13 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel) {
                         value = password,
                         onValueChange = { viewModel.onLoginPasswordChange(it) },
                         label = { Text("Contraseña") },
-                        leadingIcon = { Icon(Icons.Default.Lock, null) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Lock,
+                                null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -149,7 +163,10 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        )
                     ) {
                         Text(
                             text = "Iniciar Sesión",
@@ -164,7 +181,11 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel) {
                         onClick = { navController.navigate("register") },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("¿No tienes cuenta? Regístrate")
+                        Text(
+                            "¿No tienes cuenta? Regístrate",
+                            color = MaterialTheme.colorScheme.tertiary,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
             }

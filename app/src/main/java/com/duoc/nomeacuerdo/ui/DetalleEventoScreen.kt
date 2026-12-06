@@ -38,6 +38,17 @@ import com.duoc.nomeacuerdo.viewmodel.AuthViewModel
 import com.duoc.nomeacuerdo.viewmodel.EventoViewModel
 import com.duoc.nomeacuerdo.viewmodel.MatchViewModel
 
+private val ColorDeporteDetalle = Color(0xFF2E7D32)
+private val ColorCineDetalle = Color(0xFF6A1B9A)
+private val ColorConciertoDetalle = Color(0xFFE65100)
+
+private fun colorCategoriaDetalle(texto: String): Color = when {
+    texto.contains("deporte", ignoreCase = true) -> ColorDeporteDetalle
+    texto.contains("cine", ignoreCase = true) -> ColorCineDetalle
+    texto.contains("concierto", ignoreCase = true) -> ColorConciertoDetalle
+    else -> Color.Black
+}
+
 @Composable
 fun DetalleEventoScreen(
     navController: NavController,
@@ -73,7 +84,6 @@ fun DetalleEventoScreen(
         matchViewModel.cargarParticipantes(tituloEvento, true)
     }
 
-    // Si el ViewModel está vacío (instancia nueva por pantalla), forzar carga
     LaunchedEffect(tituloEvento, listaEventos) {
         if (listaEventos.isEmpty()) {
             eventoViewModel.cargarEventos(forzarRecarga = true)
@@ -86,7 +96,6 @@ fun DetalleEventoScreen(
         label = "scaleAnimation"
     )
 
-    // Guardia: si aún no llega el evento, mostrar spinner (evita crash y "No definido")
     if (evento == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -98,6 +107,8 @@ fun DetalleEventoScreen(
         return
     }
 
+    val colorCategoria = colorCategoriaDetalle(tituloEvento)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -108,7 +119,7 @@ fun DetalleEventoScreen(
             onClick = { navController.popBackStack() },
             modifier = Modifier.align(Alignment.Start)
         ) {
-            Text("< Volver a Eventos")
+            Text("< Volver a Eventos", color = colorCategoria)
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -136,7 +147,7 @@ fun DetalleEventoScreen(
                         .align(Alignment.BottomCenter)
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))
+                                listOf(Color.Transparent, colorCategoria.copy(alpha = 0.9f))
                             )
                         )
                 )
@@ -157,10 +168,18 @@ fun DetalleEventoScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = colorCategoria.copy(alpha = 0.05f)
+            )
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text(text = "Horario:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(
+                    text = "Horario:",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = colorCategoria
+                )
                 Text(
                     text = evento.hora,
                     fontSize = 16.sp,
@@ -168,7 +187,12 @@ fun DetalleEventoScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Text(text = "Dirección:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(
+                    text = "Dirección:",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = colorCategoria
+                )
                 Text(
                     text = evento.direccion,
                     fontSize = 16.sp,
@@ -176,7 +200,12 @@ fun DetalleEventoScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Text(text = "Descripción:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(
+                    text = "Descripción:",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = colorCategoria
+                )
                 Text(
                     text = evento.descripcion,
                     fontSize = 16.sp,
@@ -191,6 +220,7 @@ fun DetalleEventoScreen(
             text = "Participantes (${participantes.size})",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
+            color = colorCategoria,
             modifier = Modifier.align(Alignment.Start)
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -210,7 +240,7 @@ fun DetalleEventoScreen(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                                .background(colorCategoria.copy(alpha = 0.15f)),
                             contentAlignment = Alignment.Center
                         ) {
                             val uriFoto = participante.foto_perfil_uri
@@ -225,7 +255,8 @@ fun DetalleEventoScreen(
                                 Text(
                                     text = participante.nombre_completo.take(1).uppercase(),
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 20.sp
+                                    fontSize = 20.sp,
+                                    color = colorCategoria
                                 )
                             }
                         }
@@ -264,6 +295,9 @@ fun DetalleEventoScreen(
                 .height(56.dp)
                 .scale(scale),
             shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colorCategoria
+            ),
             enabled = !estaCargando
         ) {
             if (estaCargando) {
@@ -286,15 +320,20 @@ fun DetalleEventoScreen(
             title = { Text("¡Match Realizado!") },
             text = { Text("Te has registrado con éxito en el evento: $tituloEvento") },
             confirmButton = {
-                Button(onClick = {
-                    mostrarModal = false
-                    isPressed = false
-                    navController.navigate("match") {
-                        popUpTo("home") { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }) {
+                Button(
+                    onClick = {
+                        mostrarModal = false
+                        isPressed = false
+                        navController.navigate("match") {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorCategoria
+                    )
+                ) {
                     Text("Ir a mis Matches")
                 }
             }
@@ -302,7 +341,6 @@ fun DetalleEventoScreen(
     }
 }
 
-// Función LOCAL para no depender de EventosScreen.kt
 private fun obtenerImagenDetalle(nombre: String?, titulo: String): Int {
     val valor = (nombre ?: "").lowercase().trim()
     val tituloMin = titulo.lowercase().trim()

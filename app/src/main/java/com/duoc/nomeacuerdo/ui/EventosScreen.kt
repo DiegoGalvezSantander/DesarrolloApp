@@ -31,6 +31,17 @@ import androidx.navigation.NavController
 import com.duoc.nomeacuerdo.R
 import com.duoc.nomeacuerdo.viewmodel.EventoViewModel
 
+private val ColorDeporte = Color(0xFF2E7D32)
+private val ColorCine = Color(0xFF6A1B9A)
+private val ColorConcierto = Color(0xFFE65100)
+
+private fun colorDeCategoria(texto: String): Color? = when {
+    texto.contains("deporte", ignoreCase = true) -> ColorDeporte
+    texto.contains("cine", ignoreCase = true) -> ColorCine
+    texto.contains("concierto", ignoreCase = true) -> ColorConcierto
+    else -> null
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EventosScreen(navController: NavController, viewModel: EventoViewModel = viewModel()) {
@@ -110,13 +121,33 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                 Spacer(Modifier.height(12.dp))
 
                 val categorias = listOf("Todos", "Deporte", "Cine", "Concierto")
+                val coloresCategoria = mapOf(
+                    "Todos" to MaterialTheme.colorScheme.primary,
+                    "Deporte" to ColorDeporte,
+                    "Cine" to ColorCine,
+                    "Concierto" to ColorConcierto
+                )
+
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(categorias) { cat ->
+                        val seleccionado = if (cat == "Todos") busqueda.isEmpty()
+                        else busqueda.equals(cat, ignoreCase = true)
+                        val color = coloresCategoria[cat] ?: MaterialTheme.colorScheme.primary
+
                         FilterChip(
-                            selected = if (cat == "Todos") busqueda.isEmpty()
-                            else busqueda.equals(cat, ignoreCase = true),
+                            selected = seleccionado,
                             onClick = { busqueda = if (cat == "Todos") "" else cat },
-                            label = { Text(cat) }
+                            label = {
+                                Text(
+                                    cat,
+                                    color = if (seleccionado) Color.White else color,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = color,
+                                containerColor = color.copy(alpha = 0.12f)
+                            )
                         )
                     }
                 }
@@ -214,6 +245,10 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(eventosFiltrados) { evento ->
+                        val colorEvento = colorDeCategoria(evento.titulo)
+                            ?: colorDeCategoria(evento.imagen ?: "")
+                            ?: MaterialTheme.colorScheme.primary
+
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -229,7 +264,7 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    color = colorEvento.copy(alpha = 0.15f),
                                     modifier = Modifier.size(64.dp)
                                 ) {
                                     Image(
@@ -247,11 +282,19 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Text(
-                                        text = "Horario: ${evento.hora}",
-                                        fontSize = 14.sp,
-                                        color = Color.Gray
-                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Surface(
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = colorEvento.copy(alpha = 0.12f)
+                                    ) {
+                                        Text(
+                                            text = "Horario: ${evento.hora}",
+                                            fontSize = 12.sp,
+                                            color = colorEvento,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

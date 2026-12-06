@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -39,8 +40,9 @@ fun RegisterScreen(navController: NavController, viewModel: AuthViewModel) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.tertiaryContainer,
+                    colors = listOf(
+                        MaterialTheme.colorScheme.tertiary,
+                        MaterialTheme.colorScheme.primary,
                         MaterialTheme.colorScheme.surface
                     )
                 )
@@ -58,12 +60,12 @@ fun RegisterScreen(navController: NavController, viewModel: AuthViewModel) {
                 text = "Únete a Mygos",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = Color.White
             )
             Text(
                 text = "Crea tu cuenta para empezar",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = Color.White.copy(alpha = 0.85f),
                 textAlign = TextAlign.Center
             )
 
@@ -72,7 +74,7 @@ fun RegisterScreen(navController: NavController, viewModel: AuthViewModel) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
@@ -82,7 +84,13 @@ fun RegisterScreen(navController: NavController, viewModel: AuthViewModel) {
                         value = nombre,
                         onValueChange = { viewModel.onRegistroNombreChange(it) },
                         label = { Text("Nombre completo") },
-                        leadingIcon = { Icon(Icons.Default.Person, null) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Person,
+                                null,
+                                tint = MaterialTheme.colorScheme.tertiary
+                            )
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true,
@@ -95,7 +103,13 @@ fun RegisterScreen(navController: NavController, viewModel: AuthViewModel) {
                         value = correo,
                         onValueChange = { viewModel.onRegistroCorreoChange(it) },
                         label = { Text("Correo") },
-                        leadingIcon = { Icon(Icons.Default.Email, null) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Email,
+                                null,
+                                tint = MaterialTheme.colorScheme.tertiary
+                            )
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true,
@@ -108,7 +122,13 @@ fun RegisterScreen(navController: NavController, viewModel: AuthViewModel) {
                         value = password,
                         onValueChange = { viewModel.onRegistroPasswordChange(it) },
                         label = { Text("Contraseña") },
-                        leadingIcon = { Icon(Icons.Default.Lock, null) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Lock,
+                                null,
+                                tint = MaterialTheme.colorScheme.tertiary
+                            )
+                        },
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -132,7 +152,10 @@ fun RegisterScreen(navController: NavController, viewModel: AuthViewModel) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.tertiary
+                        )
                     ) {
                         Text(
                             text = "Registrarse",
@@ -147,7 +170,11 @@ fun RegisterScreen(navController: NavController, viewModel: AuthViewModel) {
                         onClick = { navController.popBackStack() },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("¿Ya tienes cuenta? Inicia sesión")
+                        Text(
+                            "¿Ya tienes cuenta? Inicia sesión",
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
             }

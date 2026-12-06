@@ -19,7 +19,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,33 +57,27 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                MaterialTheme.colorScheme.surface
-                            )
-                        )
-                    )
+                    .background(MaterialTheme.colorScheme.primaryContainer)
                     .statusBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "¡Hola! 👋",
                             fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
                         Text(
                             text = "Descubre eventos",
                             fontSize = 26.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                     Surface(
@@ -114,7 +107,9 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedBorderColor = Color.Transparent,
+                        unfocusedBorderColor = Color.Transparent
                     ),
                     singleLine = true
                 )
@@ -122,7 +117,6 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                 Spacer(Modifier.height(12.dp))
 
                 val categorias = listOf("Todos", "Deporte", "Cine", "Concierto")
-
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(categorias) { cat ->
                         val seleccionado = if (cat == "Todos") busqueda.isEmpty()
@@ -135,13 +129,14 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                             label = {
                                 Text(
                                     cat,
-                                    color = if (seleccionado) Color.White else color,
+                                    color = if (seleccionado) MaterialTheme.colorScheme.onPrimary else color,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = color,
-                                containerColor = color.copy(alpha = 0.15f)
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                selectedLabelColor = Color.White
                             )
                         )
                     }
@@ -194,10 +189,7 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
             }
             eventosFiltrados.isEmpty() -> {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(32.dp),
+                    modifier = Modifier.fillMaxSize().padding(paddingValues).padding(32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -215,14 +207,15 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                             )
                         }
                     }
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
                     Text(
                         text = "Sin resultados",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "No encontramos eventos para \"$busqueda\". Prueba otra búsqueda.",
                         fontSize = 14.sp,
@@ -249,7 +242,7 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                                     navController.navigate("detalle_evento/${Uri.encode(evento.titulo)}")
                                 },
                             shape = RoundedCornerShape(16.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surface
                             )
@@ -260,7 +253,7 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
-                                    color = colorEvento.copy(alpha = 0.15f),
+                                    color = colorEvento.copy(alpha = 0.12f),
                                     modifier = Modifier.size(64.dp)
                                 ) {
                                     Image(
@@ -282,13 +275,13 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
-                                        color = colorEvento.copy(alpha = 0.15f)
+                                        color = colorEvento.copy(alpha = 0.12f)
                                     ) {
                                         Text(
                                             text = "Horario: ${evento.hora}",
                                             fontSize = 12.sp,
                                             color = colorEvento,
-                                            fontWeight = FontWeight.SemiBold,
+                                            fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }

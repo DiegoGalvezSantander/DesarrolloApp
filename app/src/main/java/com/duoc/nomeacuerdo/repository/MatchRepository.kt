@@ -6,6 +6,21 @@ import com.duoc.nomeacuerdo.data.remote.MygosRetrofit
 
 class MatchRepository {
 
+    private var cacheUsuarios: List<UsuarioRemoto> = emptyList()
+    private var cacheUsuariosMs: Long = 0L
+    private val ttlUsuariosMs: Long = 10 * 60 * 1000L
+
+    private suspend fun getUsuariosCache(): List<UsuarioRemoto> {
+        val ahora = System.currentTimeMillis()
+        if (cacheUsuarios.isNotEmpty() && (ahora - cacheUsuariosMs < ttlUsuariosMs)) {
+            return cacheUsuarios
+        }
+        val usuarios = MygosRetrofit.api.getUsuarios()
+        cacheUsuarios = usuarios
+        cacheUsuariosMs = ahora
+        return usuarios
+    }
+
     suspend fun registrarMatch(resena: ResenaRemota) {
         MygosRetrofit.api.crearResena(resena)
     }
@@ -25,7 +40,7 @@ class MatchRepository {
 
         if (correosUnicos.isEmpty()) return emptyList()
 
-        val todosLosUsuarios = MygosRetrofit.api.getUsuarios()
+        val todosLosUsuarios = getUsuariosCache()
         return todosLosUsuarios.filter { it.correo.trim().lowercase() in correosUnicos }
     }
 

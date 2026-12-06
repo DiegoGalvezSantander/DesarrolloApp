@@ -2,21 +2,28 @@ package com.duoc.nomeacuerdo.ui
 
 import android.net.Uri
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,51 +37,222 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
     val listaEventos by viewModel.eventos.collectAsState()
     val error by viewModel.error.collectAsState()
     var busqueda by remember { mutableStateOf("") }
-    val eventosFiltrados = listaEventos.filter { it.titulo.contains(busqueda, ignoreCase = true) || it.descripcion.contains(busqueda, ignoreCase = true) }
+
+    val eventosFiltrados = listaEventos.filter {
+        busqueda.isEmpty() ||
+                it.titulo.contains(busqueda, ignoreCase = true) ||
+                it.descripcion.contains(busqueda, ignoreCase = true) ||
+                (it.imagen ?: "").contains(busqueda, ignoreCase = true)
+    }
 
     Scaffold(
         topBar = {
-            Column(modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp)) {
-                Text(text = "Eventos", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text(text = "Descubre los mejores eventos disponibles cerca de ti.", fontSize = 14.sp, color = Color.Gray, modifier = Modifier.padding(bottom = 12.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primaryContainer,
+                                MaterialTheme.colorScheme.surface
+                            )
+                        )
+                    )
+                    .statusBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "¡Hola! 👋",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Descubre eventos",
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                "M",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
 
                 OutlinedTextField(
                     value = busqueda,
                     onValueChange = { busqueda = it },
-                    label = { Text("Buscar Eventos") },
+                    placeholder = { Text("Buscar eventos…") },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    singleLine = true
                 )
+
+                Spacer(Modifier.height(12.dp))
+
+                val categorias = listOf("Todos", "Deporte", "Cine", "Concierto")
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(categorias) { cat ->
+                        FilterChip(
+                            selected = if (cat == "Todos") busqueda.isEmpty()
+                            else busqueda.equals(cat, ignoreCase = true),
+                            onClick = { busqueda = if (cat == "Todos") "" else cat },
+                            label = { Text(cat) }
+                        )
+                    }
+                }
             }
         },
         bottomBar = {
             NavigationBar {
-                NavigationBarItem(icon = { Icon(Icons.Default.Home, null) }, label = { Text("Inicio") }, selected = true, onClick = { })
-                NavigationBarItem(icon = { Icon(Icons.Default.Star, null) }, label = { Text("Match") }, selected = false, onClick = { navController.navigate("match") { popUpTo("home") { inclusive = true } } })
-                NavigationBarItem(icon = { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") }, selected = false, onClick = { navController.navigate("perfil") })
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.Home, null) },
+                    label = { Text("Inicio") },
+                    selected = true,
+                    onClick = { }
+                )
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.Star, null) },
+                    label = { Text("Match") },
+                    selected = false,
+                    onClick = {
+                        navController.navigate("match") {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.Person, null) },
+                    label = { Text("Perfil") },
+                    selected = false,
+                    onClick = {
+                        navController.navigate("perfil") {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
             }
         }
     ) { paddingValues ->
-        if (error != null) {
-            Box(modifier = Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
-                Text(text = error!!, color = Color.Red, modifier = Modifier.padding(16.dp))
+        when {
+            error != null -> {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = error!!, color = Color.Red, modifier = Modifier.padding(16.dp))
+                }
             }
-        } else if (eventosFiltrados.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
-                Text(text = "No se encontraron eventos", color = Color.Gray)
-            }
-        } else {
-            LazyColumn(modifier = Modifier.fillMaxSize().padding(paddingValues).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(eventosFiltrados) { evento ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth().clickable { navController.navigate("detalle_evento/${Uri.encode(evento.titulo)}") },
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            eventosFiltrados.isEmpty() -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(96.dp)
                     ) {
-                        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Image(painter = painterResource(id = obtenerImagen(evento.imagen, evento.titulo)), contentDescription = evento.titulo, modifier = Modifier.size(64.dp).padding(end = 16.dp))
-                            Column {
-                                Text(text = evento.titulo, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                                Text(text = "Horario: ${evento.hora}", fontSize = 14.sp, color = Color.Gray)
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(48.dp),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(20.dp))
+                    Text(
+                        text = "Sin resultados",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "No encontramos eventos para \"$busqueda\". Prueba otra búsqueda.",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(eventosFiltrados) { evento ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    navController.navigate("detalle_evento/${Uri.encode(evento.titulo)}")
+                                },
+                            shape = RoundedCornerShape(16.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.size(64.dp)
+                                ) {
+                                    Image(
+                                        painter = painterResource(
+                                            id = obtenerImagen(evento.imagen, evento.titulo)
+                                        ),
+                                        contentDescription = evento.titulo,
+                                        modifier = Modifier.padding(8.dp)
+                                    )
+                                }
+                                Spacer(Modifier.width(16.dp))
+                                Column {
+                                    Text(
+                                        text = evento.titulo,
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "Horario: ${evento.hora}",
+                                        fontSize = 14.sp,
+                                        color = Color.Gray
+                                    )
+                                }
                             }
                         }
                     }

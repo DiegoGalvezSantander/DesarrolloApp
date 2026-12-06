@@ -10,38 +10,54 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class MatchViewModel(private val repository: MatchRepository) : ViewModel() {
+
     private val _matches = MutableStateFlow<List<ResenaRemota>>(emptyList())
     val matches: StateFlow<List<ResenaRemota>> = _matches
 
     private val _participantes = MutableStateFlow<List<UsuarioRemoto>>(emptyList())
     val participantes: StateFlow<List<UsuarioRemoto>> = _participantes
 
+    private var ultimoCorreoCargado: String? = null
+    private var ultimaCargaMatchesMs: Long = 0L
+    private val ttlMatchesMs: Long = 30_000L
+
     private var ultimoEventoCargado: String? = null
+    private var ultimaCargaParticipantesMs: Long = 0L
+    private val ttlParticipantesMs: Long = 60_000L
 
     fun cargarMatches(correo: String, forzarRecarga: Boolean = false) {
-        if (!forzarRecarga && _matches.value.isNotEmpty()) return
+        val ahora = System.currentTimeMillis()
+        val mismoCorreo = correo == ultimoCorreoCargado
+        val cacheValido = mismoCorreo && (ahora - ultimaCargaMatchesMs < ttlMatchesMs)
+        if (!forzarRecarga && cacheValido) return
 
         viewModelScope.launch {
             try {
-                _matches.value = emptyList()
-                _matches.value = repository.obtenerMatches(correo)
+                val lista = repository.obtenerMatches(correo)
+                _matches.value = lista
+                ultimoCorreoCargado = correo
+                ultimaCargaMatchesMs = System.currentTimeMillis()
             } catch (e: Exception) {
-                _matches.value = emptyList()
+                if (_matches.value.isEmpty()) _matches.value = emptyList()
             }
         }
     }
 
     fun cargarParticipantes(nombreEvento: String, forzarRecarga: Boolean = false) {
-        if (!forzarRecarga && ultimoEventoCargado == nombreEvento && _participantes.value.isNotEmpty()) return
+        val ahora = System.currentTimeMillis()
+        val mismoEvento = nombreEvento == ultimoEventoCargado
+        val cacheValido = mismoEvento && (ahora - ultimaCargaParticipantesMs < ttlParticipantesMs)
+        if (!forzarRecarga && cacheValido) return
 
+        if (!mismoEvento) _participantes.value = emptyList()
         ultimoEventoCargado = nombreEvento
-        _participantes.value = emptyList()
 
         viewModelScope.launch {
             try {
                 _participantes.value = repository.obtenerParticipantes(nombreEvento)
+                ultimaCargaParticipantesMs = System.currentTimeMillis()
             } catch (e: Exception) {
-                _participantes.value = emptyList()
+                if (_participantes.value.isEmpty()) _participantes.value = emptyList()
             }
         }
     }
@@ -49,7 +65,12 @@ class MatchViewModel(private val repository: MatchRepository) : ViewModel() {
     fun agregarMatch(nombreEvento: String, hora: String, direccion: String, correo: String) {
         viewModelScope.launch {
             try {
-                val nuevaResena = ResenaRemota(nombre_evento = nombreEvento, hora_evento = hora, direccion_evento = direccion, usuario_correo = correo)
+                val nuevaResena = ResenaRemota(
+                    nombre_evento = nombreEvento,
+                    hora_evento = hora,
+                    direccion_evento = direccion,
+                    usuario_correo = correo
+                )
                 repository.registrarMatch(nuevaResena)
                 cargarMatches(correo, true)
                 cargarParticipantes(nombreEvento, true)

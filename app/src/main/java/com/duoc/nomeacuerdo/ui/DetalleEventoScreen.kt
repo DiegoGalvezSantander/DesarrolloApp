@@ -7,20 +7,24 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +32,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.duoc.nomeacuerdo.R
 import com.duoc.nomeacuerdo.utils.NotificacionHelper
 import com.duoc.nomeacuerdo.viewmodel.AuthViewModel
 import com.duoc.nomeacuerdo.viewmodel.EventoViewModel
@@ -68,14 +73,35 @@ fun DetalleEventoScreen(
         matchViewModel.cargarParticipantes(tituloEvento, true)
     }
 
+    // Si el ViewModel está vacío (instancia nueva por pantalla), forzar carga
+    LaunchedEffect(tituloEvento, listaEventos) {
+        if (listaEventos.isEmpty()) {
+            eventoViewModel.cargarEventos(forzarRecarga = true)
+        }
+    }
+
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 1.1f else 1f,
+        targetValue = if (isPressed) 1.05f else 1f,
         animationSpec = tween(durationMillis = 200),
         label = "scaleAnimation"
     )
 
+    // Guardia: si aún no llega el evento, mostrar spinner (evita crash y "No definido")
+    if (evento == null) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CircularProgressIndicator()
+                Spacer(Modifier.height(12.dp))
+                Text("Cargando evento…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        return
+    }
+
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         TextButton(
@@ -85,48 +111,81 @@ fun DetalleEventoScreen(
             Text("< Volver a Eventos")
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp),
+            shape = RoundedCornerShape(20.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Image(
+                    painter = painterResource(
+                        id = obtenerImagenDetalle(evento.imagen, tituloEvento)
+                    ),
+                    contentDescription = tituloEvento,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(90.dp)
+                        .align(Alignment.BottomCenter)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))
+                            )
+                        )
+                )
+                Text(
+                    text = tituloEvento,
+                    color = Color.White,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(16.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+            shape = RoundedCornerShape(16.dp)
         ) {
-            Column(modifier = Modifier.padding(24.dp)) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text(text = "Horario:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text(
-                    text = "Evento",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(text = tituloEvento, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(text = "Horario:", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(
-                    text = evento?.hora ?: "No definido",
+                    text = evento.hora,
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Text(text = "Dirección:", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(text = "Dirección:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text(
-                    text = evento?.direccion ?: "No definida",
+                    text = evento.direccion,
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Text(text = "Descripción:", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(text = "Descripción:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text(
-                    text = evento?.descripcion ?: "Sin descripción",
+                    text = evento.descripcion,
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         Text(
             text = "Participantes (${participantes.size})",
@@ -185,22 +244,26 @@ fun DetalleEventoScreen(
 
         Button(
             onClick = {
-                if (usuario != null && evento != null && !estaCargando) {
+                val user = usuario
+                if (user != null && !estaCargando) {
                     estaCargando = true
                     isPressed = true
                     matchViewModel.agregarMatch(
                         tituloEvento,
                         evento.hora,
                         evento.direccion,
-                        usuario!!.correo
+                        user.correo
                     )
                     NotificacionHelper.mostrarNotificacionMatch(context, tituloEvento)
                     estaCargando = false
                     mostrarModal = true
                 }
             },
-            modifier = Modifier.fillMaxWidth().height(56.dp).scale(scale),
-            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .scale(scale),
+            shape = RoundedCornerShape(16.dp),
             enabled = !estaCargando
         ) {
             if (estaCargando) {
@@ -226,11 +289,27 @@ fun DetalleEventoScreen(
                 Button(onClick = {
                     mostrarModal = false
                     isPressed = false
-                    navController.navigate("match") { popUpTo("home") { inclusive = true } }
+                    navController.navigate("match") {
+                        popUpTo("home") { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
                 }) {
                     Text("Ir a mis Matches")
                 }
             }
         )
+    }
+}
+
+// Función LOCAL para no depender de EventosScreen.kt
+private fun obtenerImagenDetalle(nombre: String?, titulo: String): Int {
+    val valor = (nombre ?: "").lowercase().trim()
+    val tituloMin = titulo.lowercase().trim()
+    return when {
+        valor.contains("deporte") || tituloMin.contains("deporte") -> R.drawable.deporte
+        valor.contains("cine") || tituloMin.contains("cine") -> R.drawable.cine
+        valor.contains("concierto") || tituloMin.contains("concierto") -> R.drawable.concierto
+        else -> R.drawable.logo_mygos
     }
 }

@@ -29,17 +29,18 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.duoc.nomeacuerdo.R
+import com.duoc.nomeacuerdo.ui.theme.LocalCategoriaColors
 import com.duoc.nomeacuerdo.viewmodel.EventoViewModel
 
-private val ColorDeporte = Color(0xFF2E7D32)
-private val ColorCine = Color(0xFF6A1B9A)
-private val ColorConcierto = Color(0xFFE65100)
-
-private fun colorDeCategoria(texto: String): Color? = when {
-    texto.contains("deporte", ignoreCase = true) -> ColorDeporte
-    texto.contains("cine", ignoreCase = true) -> ColorCine
-    texto.contains("concierto", ignoreCase = true) -> ColorConcierto
-    else -> null
+@Composable
+fun obtenerColorCategoria(texto: String): Color {
+    val categoriaColors = LocalCategoriaColors.current
+    return when {
+        texto.contains("deporte", ignoreCase = true) -> categoriaColors.deporte
+        texto.contains("cine", ignoreCase = true) -> categoriaColors.cine
+        texto.contains("concierto", ignoreCase = true) -> categoriaColors.concierto
+        else -> MaterialTheme.colorScheme.primary
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,18 +122,12 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                 Spacer(Modifier.height(12.dp))
 
                 val categorias = listOf("Todos", "Deporte", "Cine", "Concierto")
-                val coloresCategoria = mapOf(
-                    "Todos" to MaterialTheme.colorScheme.primary,
-                    "Deporte" to ColorDeporte,
-                    "Cine" to ColorCine,
-                    "Concierto" to ColorConcierto
-                )
 
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(categorias) { cat ->
                         val seleccionado = if (cat == "Todos") busqueda.isEmpty()
                         else busqueda.equals(cat, ignoreCase = true)
-                        val color = coloresCategoria[cat] ?: MaterialTheme.colorScheme.primary
+                        val color = if (cat == "Todos") MaterialTheme.colorScheme.primary else obtenerColorCategoria(cat)
 
                         FilterChip(
                             selected = seleccionado,
@@ -146,7 +141,7 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = color,
-                                containerColor = color.copy(alpha = 0.12f)
+                                containerColor = color.copy(alpha = 0.15f)
                             )
                         )
                     }
@@ -194,7 +189,7 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = error!!, color = Color.Red, modifier = Modifier.padding(16.dp))
+                    Text(text = error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
                 }
             }
             eventosFiltrados.isEmpty() -> {
@@ -245,9 +240,7 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(eventosFiltrados) { evento ->
-                        val colorEvento = colorDeCategoria(evento.titulo)
-                            ?: colorDeCategoria(evento.imagen ?: "")
-                            ?: MaterialTheme.colorScheme.primary
+                        val colorEvento = obtenerColorCategoria(evento.titulo)
 
                         Card(
                             modifier = Modifier
@@ -256,7 +249,10 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                                     navController.navigate("detalle_evento/${Uri.encode(evento.titulo)}")
                                 },
                             shape = RoundedCornerShape(16.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            )
                         ) {
                             Row(
                                 modifier = Modifier.padding(16.dp),
@@ -275,24 +271,25 @@ fun EventosScreen(navController: NavController, viewModel: EventoViewModel = vie
                                         modifier = Modifier.padding(8.dp)
                                     )
                                 }
-                                Spacer(Modifier.width(16.dp))
+                                Spacer(modifier = Modifier.width(16.dp))
                                 Column {
                                     Text(
                                         text = evento.titulo,
                                         fontSize = 20.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
-                                    Spacer(Modifier.height(4.dp))
+                                    Spacer(modifier = Modifier.height(6.dp))
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
-                                        color = colorEvento.copy(alpha = 0.12f)
+                                        color = colorEvento.copy(alpha = 0.15f)
                                     ) {
                                         Text(
                                             text = "Horario: ${evento.hora}",
                                             fontSize = 12.sp,
                                             color = colorEvento,
                                             fontWeight = FontWeight.SemiBold,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }
                                 }

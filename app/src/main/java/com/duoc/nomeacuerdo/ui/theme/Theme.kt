@@ -8,6 +8,9 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
@@ -26,6 +29,22 @@ private val LightColorScheme = lightColorScheme(
     surface = MygosSurface
 )
 
+
+data class CategoriaColors(
+    val deporte: Color,
+    val cine: Color,
+    val concierto: Color
+)
+
+
+val LocalCategoriaColors = staticCompositionLocalOf {
+    CategoriaColors(
+        deporte = DeporteLight,
+        cine = CineLight,
+        concierto = ConciertoLight
+    )
+}
+
 @Composable
 fun NomeacuerdoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -41,9 +60,19 @@ fun NomeacuerdoTheme(
         else -> LightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+
+    val categoriaColors = if (darkTheme) {
+        CategoriaColors(DeporteDark, CineDark, ConciertoDark)
+    } else {
+        CategoriaColors(DeporteLight, CineLight, ConciertoLight)
+    }
+
+
+    CompositionLocalProvider(LocalCategoriaColors provides categoriaColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

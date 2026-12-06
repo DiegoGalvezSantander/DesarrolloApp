@@ -46,11 +46,16 @@ fun MatchScreen(
                     .statusBarsPadding()
                     .padding(16.dp)
             ) {
-                Text("Mis Matches", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "Mis Matches",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Text(
                     "Aquí puedes ver los eventos a los que has dado match.",
                     fontSize = 14.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },
@@ -117,7 +122,8 @@ fun MatchScreen(
                     text = "Aún no tienes matches",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -148,7 +154,10 @@ fun MatchScreen(
                 items(listaMatches) { resena ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        )
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -163,8 +172,16 @@ fun MatchScreen(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text(text = "⏰ Hora: ${resena.hora_evento}", fontSize = 14.sp)
-                                Text(text = "📍 Lugar: ${resena.direccion_evento}", fontSize = 14.sp)
+                                Text(
+                                    text = "⏰ Hora: ${resena.hora_evento}",
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = "📍 Lugar: ${resena.direccion_evento}",
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                             IconButton(onClick = {
                                 if (usuario != null) {

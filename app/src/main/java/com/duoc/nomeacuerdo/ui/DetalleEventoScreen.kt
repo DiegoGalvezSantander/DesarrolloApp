@@ -33,20 +33,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.duoc.nomeacuerdo.R
+import com.duoc.nomeacuerdo.ui.theme.LocalCategoriaColors
 import com.duoc.nomeacuerdo.utils.NotificacionHelper
 import com.duoc.nomeacuerdo.viewmodel.AuthViewModel
 import com.duoc.nomeacuerdo.viewmodel.EventoViewModel
 import com.duoc.nomeacuerdo.viewmodel.MatchViewModel
 
-private val ColorDeporteDetalle = Color(0xFF2E7D32)
-private val ColorCineDetalle = Color(0xFF6A1B9A)
-private val ColorConciertoDetalle = Color(0xFFE65100)
-
-private fun colorCategoriaDetalle(texto: String): Color = when {
-    texto.contains("deporte", ignoreCase = true) -> ColorDeporteDetalle
-    texto.contains("cine", ignoreCase = true) -> ColorCineDetalle
-    texto.contains("concierto", ignoreCase = true) -> ColorConciertoDetalle
-    else -> Color.Black
+@Composable
+fun obtenerColorCategoriaDetalle(texto: String): Color {
+    val categoriaColors = LocalCategoriaColors.current
+    return when {
+        texto.contains("deporte", ignoreCase = true) -> categoriaColors.deporte
+        texto.contains("cine", ignoreCase = true) -> categoriaColors.cine
+        texto.contains("concierto", ignoreCase = true) -> categoriaColors.concierto
+        else -> MaterialTheme.colorScheme.primary
+    }
 }
 
 @Composable
@@ -100,14 +101,14 @@ fun DetalleEventoScreen(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator()
-                Spacer(Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Text("Cargando evento…", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         return
     }
 
-    val colorCategoria = colorCategoriaDetalle(tituloEvento)
+    val colorCategoria = obtenerColorCategoriaDetalle(tituloEvento)
 
     Column(
         modifier = Modifier
@@ -119,7 +120,7 @@ fun DetalleEventoScreen(
             onClick = { navController.popBackStack() },
             modifier = Modifier.align(Alignment.Start)
         ) {
-            Text("< Volver a Eventos", color = colorCategoria)
+            Text("< Volver a Eventos", color = colorCategoria, fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -170,7 +171,7 @@ fun DetalleEventoScreen(
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = colorCategoria.copy(alpha = 0.05f)
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
@@ -183,7 +184,7 @@ fun DetalleEventoScreen(
                 Text(
                     text = evento.hora,
                     fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -196,7 +197,7 @@ fun DetalleEventoScreen(
                 Text(
                     text = evento.direccion,
                     fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -209,7 +210,7 @@ fun DetalleEventoScreen(
                 Text(
                     text = evento.descripcion,
                     fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -264,7 +265,8 @@ fun DetalleEventoScreen(
                         Text(
                             text = participante.nombre_completo.split(" ")
                                 .firstOrNull() ?: "User",
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }

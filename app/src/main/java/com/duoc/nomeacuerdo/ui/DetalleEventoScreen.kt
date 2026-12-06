@@ -261,13 +261,17 @@ fun DetalleEventoScreen(
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        // 👇 AQUÍ ESTÁ EL TEXTO EN NEGRO 👇
                         Text(
                             text = participante.nombre_completo.split(" ")
                                 .firstOrNull() ?: "User",
                             fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
                         )
+
                     }
                 }
             }
